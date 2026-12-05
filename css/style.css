@@ -1,0 +1,140 @@
+/* Mapa das Velharias - sem dependências externas (sem Materialize, sem Google Fonts/Icons) */
+:root{
+  --hero:#ed1a3b;      /* cor do header e da janela de entrada */
+  --herohover:#001913;      /* cor do header e da janela de entrada */
+  --heroink:#f2f4f8;
+  --bar:#ed1a3b;       /* COR DA BARRA: vermelho (trocar pelo hex exato do logo) */
+  --bar-ink:#ffffff;   /* cor dos links na barra */
+  --acc:#ed1a3b;       /* cor de destaque */
+  --accl:#ffffff;     /* e08a96 */
+  --bg:#fff; --ink:#16213a; --mute:#546078; --line:#cfd5df;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --serif:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#182030;--ink:#e8ebf2;--mute:#9aa6bd;--line:#2b3548;--acc:#e08a96;color-scheme:dark}
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--hero);color:var(--ink);font:17px/1.6 var(--serif)}
+
+/* ---------- Header (mesmo estilo do Archaemap) ---------- */
+header{position:sticky;top:0;z-index:5;background:var(--bar);color:var(--bar-ink);
+  padding-top:env(safe-area-inset-top,0px);font:600 15px/1 var(--sans)}
+.bar{max-width:1280px;margin:auto;padding:0 20px;min-height:64px;display:flex;align-items:center;
+  justify-content:space-between;gap:4px 20px;flex-wrap:wrap}
+.brand{color:inherit;text-decoration:none;font:600 20px/1.2 var(--serif)}
+.brand span{font-weight:400;opacity:.8}
+nav{display:flex;gap:4px 20px;flex-wrap:wrap}
+/* Links: o sublinhado desliza da esquerda e o texto ganha brilho (ligeiro) */
+nav a,nav button{all:unset;box-sizing:border-box;cursor:pointer;color:inherit;padding:8px 0;font:inherit;
+  color:rgba(255,255,255,.82);
+  background:linear-gradient(currentColor,currentColor) left calc(100% - 4px)/0 2px no-repeat;
+  transition:color .2s ease,background-size .28s cubic-bezier(.2,.8,.2,1)}
+nav a:hover,nav button:hover,nav a:focus-visible,nav button:focus-visible{color:#fff;background-size:100% 2px}
+:focus-visible{outline:2px solid var(--accl);outline-offset:3px}
+header :focus-visible{outline-color:#fff}
+.brand{transition:opacity .2s ease}
+.brand:hover{opacity:.85}
+
+/* ---------- Menu hambúrguer (só em ecrãs pequenos) ---------- */
+.burger{display:none;position:relative;width:44px;height:44px;margin-right:-10px;border:0;background:none;color:inherit;cursor:pointer;border-radius:4px}
+.burger span{position:absolute;left:11px;right:11px;height:2px;background:currentColor;border-radius:2px;transition:transform .2s,opacity .2s,top .2s}
+.burger span:nth-child(1){top:15px}
+.burger span:nth-child(2){top:21px}
+.burger span:nth-child(3){top:27px}
+header.open .burger span:nth-child(1){top:21px;transform:rotate(45deg)}
+header.open .burger span:nth-child(2){opacity:0}
+header.open .burger span:nth-child(3){top:21px;transform:rotate(-45deg)}
+@media (max-width:760px){
+  header.has-js .burger{display:block}
+  header.has-js .bar{flex-wrap:wrap;gap:0 12px}
+  header.has-js .brand{flex:1;min-width:0;padding:10px 0}
+  /* o menu é uma camada por cima do mapa (não empurra o conteúdo) */
+  header.has-js nav{display:flex;flex-direction:column;gap:0;
+    position:absolute;top:100%;left:0;right:0;padding:0 20px;
+    background:var(--bar);border-top:1px solid rgba(255,255,255,.25);box-shadow:0 14px 24px rgba(0,0,0,.3);
+    max-height:0;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(-6px);
+    transition:max-height .28s ease,opacity .2s ease,transform .28s ease,visibility 0s linear .28s}
+  header.has-js.open nav{max-height:320px;opacity:1;visibility:visible;transform:none;padding-bottom:10px;
+    transition:max-height .28s ease,opacity .22s ease .04s,transform .28s ease,visibility 0s}
+  header.has-js nav a,header.has-js nav button{padding:14px 0;font-size:16px;background-position:left calc(100% - 8px)}
+}
+
+
+/* ---------- Mapa ---------- */
+main{flex:1;min-height:0;background:#dfe3ea}
+.map{display:block;width:100%;height:100%;border:0}
+
+/* ---------- Janela de entrada (modal centrado) ---------- */
+dialog{padding:0;border:0;color:var(--ink);
+  opacity:0;transform:translateY(14px) scale(.98);
+  transition:opacity .22s ease,transform .26s cubic-bezier(.2,.8,.2,1),overlay .26s allow-discrete,display .26s allow-discrete}
+dialog[open]{opacity:1;transform:none}
+dialog::backdrop{background:rgba(8,12,22,0);backdrop-filter:blur(0);
+  transition:background-color .26s ease,backdrop-filter .26s ease,overlay .26s allow-discrete,display .26s allow-discrete}
+dialog[open]::backdrop{background:rgba(8,12,22,.6);backdrop-filter:blur(2px)}
+@starting-style{
+  dialog[open]{opacity:0;transform:translateY(14px) scale(.98)}
+  dialog[open]::backdrop{background:rgba(8,12,22,0);backdrop-filter:blur(0)}
+}
+.cover{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 48px);margin:auto;overflow:auto;
+  background:var(--hero);color:#fff;border-radius:8px;border-top:4px solid var(--accl);
+  box-shadow:0 20px 60px rgba(0,0,0,.5);cursor:pointer;text-align:center}
+.cover-inner{padding:32px 28px calc(28px + env(safe-area-inset-bottom,0px))}
+.cover h1{font:600 clamp(26px,5vw,38px)/1.1 var(--serif);margin:0 0 18px}
+.cover h1 span{display:block;font-weight:400;font-size:.6em;opacity:.8;margin-top:6px}
+.cover img{max-width:min(280px,70%);max-height:30vh;height:auto;width:auto;margin:0 auto 18px;display:block}
+.cover .tag{font-size:clamp(16px,2.2vw,19px);margin:0 auto 6px;max-width:40ch;opacity:.92}
+.cover .credit{font:400 14px var(--sans);opacity:.7;margin:0 0 24px}
+/* enter antigo
+.enter{font:600 16px var(--sans);background:#fff;color:var(--hero);border:0;border-radius:4px;padding:12px 28px;cursor:pointer}
+*/
+.hint{font:400 13px var(--sans);opacity:.6;margin:12px 0 0}
+
+/* ---------- Janelas Sobre / Ajuda / Ficha ---------- */
+.modal{width:min(680px,calc(100vw - 32px));max-height:calc(100dvh - 48px);margin:auto;background:var(--bg);border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.panel{position:relative;padding:32px 32px 28px;border-top:4px solid var(--acc)}
+.panel h2{font-size:28px;line-height:1.2;margin:0 40px 16px 0}
+.panel h3{font:600 17px/1.3 var(--sans);margin:22px 0 4px}
+.panel p{margin:0 0 .9em}
+.panel a{color:var(--acc)}
+.x{position:absolute;top:10px;right:12px;width:40px;height:40px;border:0;background:none;color:var(--mute);font-size:30px;line-height:1;cursor:pointer;border-radius:50%}
+.x:hover{background:var(--line)}
+
+@media (max-width:560px){.panel{padding:24px 20px}.brand{font-size:18px}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after,dialog::backdrop{transition-duration:.01ms!important;transition-delay:0s!important}
+  dialog{transform:none!important}
+}
+
+/* ---------- novo .enter ---------- */
+.enter:focus,.enter:focus-visible{outline:none}
+.enter{
+  display:inline-flex;align-items:center;gap:10px;
+  font:600 16px var(--sans);
+  background:#fff;color:var(--hero);
+  border:0;border-radius:4px;padding:12px 28px;cursor:pointer;
+  transition:background-color .25s ease,color .25s ease,transform .25s ease,box-shadow .25s ease;
+}
+/* seta que desliza no hover */
+.enter::after{
+  content:"→";display:inline-block;
+  transition:transform .25s ease;
+}
+
+/* só em dispositivos com rato (em ecrãs tácteis o hover "ficava preso") */
+@media (hover:hover){
+  .enter:hover{
+    background:var(--herohover);color:#fff;
+    transform:translateY(-2px);
+    box-shadow:0 8px 20px rgba(0,0,0,.35);
+  }
+  .enter:hover::after{transform:translateX(4px)}
+}
+
+/* ao clicar, o botão "assenta" */
+.enter:active{transform:translateY(0);box-shadow:none}
+
+.signature {text-align: right; font-style: italic; margin-top: 2rem;}
